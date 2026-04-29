@@ -430,77 +430,40 @@ select:focus {
 }
 
 .scan-status-graphic {
-  position: relative;
   width: 164px;
   height: 164px;
   margin: 0 auto 24px;
 }
 
-.status-ring {
+.status-icon {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  transform: scale(0.7);
-  animation: popIn 0.5s ease forwards;
+  display: block;
+  animation: popIn 0.35s ease forwards;
 }
 
-.scan-status-graphic.success .status-ring {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 50%, transparent 52%), #2bc778;
+.status-circle {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke-width: 12;
 }
 
-.scan-status-graphic.invalid .status-ring {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 50%, transparent 52%), #ff7d33;
+.scan-status-graphic.success .status-circle {
+  stroke: #2bc778;
 }
 
-.status-mark {
-  position: absolute;
-  inset: 0;
+.scan-status-graphic.invalid .status-circle {
+  stroke: #ff7d33;
 }
 
-.status-mark.check::before,
-.status-mark.check::after,
-.status-mark.cross::before,
-.status-mark.cross::after {
-  content: '';
-  position: absolute;
-  background: #fff;
-  border-radius: 999px;
-  animation: drawLine 0.45s ease forwards;
-  transform-origin: left center;
-}
-
-.status-mark.check::before {
-  width: 18px;
-  height: 8px;
-  left: 44px;
-  top: 90px;
-  transform: rotate(45deg) scaleX(0);
-}
-
-.status-mark.check::after {
-  width: 56px;
-  height: 8px;
-  left: 58px;
-  top: 82px;
-  transform: rotate(-45deg) scaleX(0);
-  animation-delay: 0.15s;
-}
-
-.status-mark.cross::before {
-  width: 72px;
-  height: 8px;
-  left: 46px;
-  top: 78px;
-  transform: rotate(45deg) scaleX(0);
-}
-
-.status-mark.cross::after {
-  width: 72px;
-  height: 8px;
-  left: 46px;
-  top: 78px;
-  transform: rotate(-45deg) scaleX(0);
-  animation-delay: 0.15s;
+.status-path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: drawStroke 0.55s ease forwards;
 }
 
 .result-message {
@@ -635,31 +598,14 @@ select:focus {
   }
 }
 
-@keyframes drawLine {
+@keyframes drawStroke {
   from {
-    transform-origin: left center;
+    stroke-dashoffset: 180;
   }
 
   to {
-    transform-origin: left center;
-    transform: rotate(var(--rotation, 0deg)) scaleX(1);
+    stroke-dashoffset: 0;
   }
-}
-
-.status-mark.check::before {
-  --rotation: 45deg;
-}
-
-.status-mark.check::after {
-  --rotation: -45deg;
-}
-
-.status-mark.cross::before {
-  --rotation: 45deg;
-}
-
-.status-mark.cross::after {
-  --rotation: -45deg;
 }
 
 @media (max-width: 1100px) {

@@ -16,6 +16,21 @@ function getQrImageUrl(token) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodedToken}`
 }
 
+function drawRoundedRect(context, x, y, width, height, radius) {
+  const safeRadius = Math.min(radius, width / 2, height / 2)
+  context.beginPath()
+  context.moveTo(x + safeRadius, y)
+  context.lineTo(x + width - safeRadius, y)
+  context.quadraticCurveTo(x + width, y, x + width, y + safeRadius)
+  context.lineTo(x + width, y + height - safeRadius)
+  context.quadraticCurveTo(x + width, y + height, x + width - safeRadius, y + height)
+  context.lineTo(x + safeRadius, y + height)
+  context.quadraticCurveTo(x, y + height, x, y + height - safeRadius)
+  context.lineTo(x, y + safeRadius)
+  context.quadraticCurveTo(x, y, x + safeRadius, y)
+  context.closePath()
+}
+
 async function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image()
@@ -41,8 +56,7 @@ async function downloadStyledQr(member) {
   gradient.addColorStop(0, '#11161b')
   gradient.addColorStop(1, '#28313a')
   context.fillStyle = gradient
-  context.beginPath()
-  context.roundRect(72, 72, canvas.width - 144, 360, 42)
+  drawRoundedRect(context, 72, 72, canvas.width - 144, 360, 42)
   context.fill()
 
   context.fillStyle = '#fff7ed'
@@ -53,16 +67,14 @@ async function downloadStyledQr(member) {
   context.fillText('Indoor Cricket Member Pass', 130, 235)
 
   context.fillStyle = '#ff7d33'
-  context.beginPath()
-  context.roundRect(130, 286, 260, 54, 999)
+  drawRoundedRect(context, 130, 286, 260, 54, 27)
   context.fill()
   context.fillStyle = '#ffffff'
   context.font = '700 24px "Space Grotesk", sans-serif'
   context.fillText(member.serialNumber, 164, 322)
 
   context.fillStyle = '#fff'
-  context.beginPath()
-  context.roundRect(148, 470, 904, 904, 54)
+  drawRoundedRect(context, 148, 470, 904, 904, 54)
   context.fill()
 
   context.drawImage(qrImage, 214, 536, 772, 772)
@@ -78,10 +90,31 @@ async function downloadStyledQr(member) {
   context.fillText(`Last visited: ${formatDateOnly(member.lastVisitedAt)}`, 130, 1672)
   context.fillText('Show this QR at the entrance for verification', 130, 1732)
 
-  const link = document.createElement('a')
-  link.href = canvas.toDataURL('image/png')
-  link.download = `${member.fullName.replace(/\s+/g, '-').toLowerCase()}-${member.serialNumber.toLowerCase()}.png`
-  link.click()
+  const downloadName = `${member.fullName.replace(/\s+/g, '-').toLowerCase()}-${member.serialNumber.toLowerCase()}.png`
+
+  await new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        const fallbackLink = document.createElement('a')
+        fallbackLink.href = canvas.toDataURL('image/png')
+        fallbackLink.download = downloadName
+        fallbackLink.click()
+        resolve()
+        return
+      }
+
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = downloadName
+      link.click()
+
+      window.setTimeout(() => {
+        URL.revokeObjectURL(objectUrl)
+        resolve()
+      }, 1000)
+    }, 'image/png')
+  })
 }
 
 function formatWeekday(day) {
@@ -322,6 +355,8 @@ function CreateMemberPage({ onCreate, loading, message }) {
     setForm((current) => ({
       ...current,
       [name]: value,
+      ...(name === 'membershipType' && value !== 'weekday' ? { membershipDay: '' } : {}),
+      ...(name === 'membershipType' && value === 'weekday' && !current.membershipDay ? { membershipDay: 'tuesday' } : {}),
     }))
   }
 
@@ -549,9 +584,16 @@ function MembersPage({ members, onRenew, onDelete, actionBusy, loading }) {
 function ScanStatusGraphic({ state }) {
   return (
     <div className={`scan-status-graphic ${state}`}>
-      <div className="status-ring" />
-      {state === 'success' ? <div className="status-mark check" /> : null}
-      {state === 'invalid' ? <div className="status-mark cross" /> : null}
+      <svg viewBox="0 0 160 160" className="status-icon" aria-hidden="true">
+        <circle cx="80" cy="80" r="62" className="status-circle" />
+        {state === 'success' ? <path d="M50 82 L70 102 L112 58" className="status-path" /> : null}
+        {state === 'invalid' ? (
+          <>
+            <path d="M54 54 L106 106" className="status-path" />
+            <path d="M106 54 L54 106" className="status-path" />
+          </>
+        ) : null}
+      </svg>
     </div>
   )
 }
