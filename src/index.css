@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Chakra+Petch:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #f5efe4;
+  --panel: rgba(255, 251, 245, 0.84);
+  --panel-dark-text: #fff6ec;
+  --ink: #1f252b;
+  --muted: #5f676f;
+  --border: rgba(31, 37, 43, 0.12);
+  --input-border: rgba(31, 37, 43, 0.16);
+  --input-bg: rgba(255, 255, 255, 0.82);
+  --accent: #ff7d33;
+  --accent-ink: #db4f17;
+  --danger: #b6401e;
+  --shadow: 0 22px 45px rgba(33, 26, 19, 0.12);
+  --sans: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --heading: 'Chakra Petch', 'Segoe UI', sans-serif;
+  --mono: 'Consolas', 'Courier New', monospace;
+  font-family: var(--sans);
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--muted);
+  background:
+    radial-gradient(circle at top, rgba(255, 125, 51, 0.08), transparent 22%),
+    linear-gradient(180deg, #fffaf1 0%, #f5efe4 34%, #efe7d8 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 90%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--heading);
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 4vw, 4.6rem);
+}
+
+h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
